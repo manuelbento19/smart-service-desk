@@ -26,16 +26,38 @@ describe("Complaints API", () => {
 
       expect(response.body.data.id).toBeDefined();
     });
-  });
 
-  describe("GET /api/complaints", () => {
-    it("should return an empty list when no complaints exist", async () => {
-      const response = await request(app)
-        .get("/api/complaints");
+    it("should reject a complaint with missing required fields", async () => {
+        const response = await request(app)
+        .post("/api/complaints")
+        .send({
+            customerName: "Test Customer",
+        });
 
-      expect(response.status).toBe(200);
-      expect(response.body.data).toEqual([]);
-      expect(response.body.pagination.total).toBe(0);
+        expect(response.status).toBe(422);
+    });
+
+    it("should reject an empty request body", async () => {
+        const response = await request(app)
+        .post("/api/complaints")
+        .send({});
+
+        expect(response.status).toBe(422);
     });
   });
+
+    describe("GET /api/complaints", () => {
+        it("should return an empty list when no complaints exist", async () => {
+            const response = await request(app).get("/api/complaints");
+
+            expect(response.status).toBe(200);
+            expect(response.body.data).toEqual([]);
+            expect(response.body.pagination.total).toBe(0);
+        });
+
+        it("should return 404 when complaint does not exist", async () => {
+            const response = await request(app).get("/api/complaints/00000000-0000-4000-8000-000000000000");
+            expect(response.status).toBe(404);
+        });
+    });
 });
