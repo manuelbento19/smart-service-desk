@@ -1,6 +1,6 @@
 
 import { prisma } from "../../lib/prisma";
-import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery } from "./complaint.schema";
+import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery, UpdateComplaintStatusDTO } from "./complaint.schema";
 
 export class ComplaintsRepository {
   async create(data: CreateComplaintDTO) {
@@ -75,5 +75,23 @@ export class ComplaintsRepository {
         ? data[data.length - 1].id
         : null,
     };
+  }
+
+  async updateStatus(
+    id: string,
+    input: UpdateComplaintStatusDTO
+  ) {
+    return prisma.complaint.updateMany({
+      where: {
+        id,
+        version: input.version,
+      },
+      data: {
+        status: input.status,
+        version: {
+          increment: 1,
+        },
+      },
+    });
   }
 }

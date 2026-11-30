@@ -4,7 +4,7 @@ import { Router } from "express";
 import { ComplaintsRepository } from "./complaint.repository";
 import { ComplaintsService } from "./complaint.service";
 import { ComplaintsController } from "./complaint.controller";
-import { createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema } from "./complaint.schema";
+import { createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema, updateComplaintStatusSchema } from "./complaint.schema";
 import { validateBody } from "../../middlewares/validate-body.middleware";
 import { validateQuery } from "../../middlewares/validate-query.middleware";
 
@@ -33,5 +33,10 @@ router.get(
 );
 
 router.get("/:id", controller.findById);
+router.patch(
+  "/:id/status",
+  validateBody(updateComplaintStatusSchema),
+  controller.updateStatus
+);
 
 export default router;

@@ -41,3 +41,15 @@ export const cursorComplaintsSchema = z.object({
 export type CursorComplaintsQuery = z.infer<
   typeof cursorComplaintsSchema
 >;
+
+export const updateComplaintStatusSchema = z.object({
+  status: z.enum([
+    "OPEN",
+    "IN_PROGRESS",
+    "RESOLVED",
+    "CLOSED",
+  ]),
+  version: z.number().int().min(1),
+});
+
+export type UpdateComplaintStatusDTO = z.infer<typeof updateComplaintStatusSchema>;

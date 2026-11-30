@@ -1,4 +1,5 @@
 import { Request,  Response, NextFunction } from "express";
+import { HttpError } from "../lib/http-error";
 
 export function errorMiddleware(
   error: unknown,
@@ -9,6 +10,15 @@ export function errorMiddleware(
   if (res.headersSent) {
     return next(error);
   }
+
+  if (error instanceof HttpError) {
+  res.status(error.statusCode).json({
+    error: {
+      message: error.message,
+    },
+  });
+  return;
+}
 
   console.error(error);
 

@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery } from "./complaint.schema";
+import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery, UpdateComplaintStatusDTO } from "./complaint.schema";
 import { ComplaintsService } from "./complaint.service";
 
 export class ComplaintsController {
@@ -85,6 +85,24 @@ export class ComplaintsController {
           hasNextPage: result.hasNextPage,
           nextCursor: result.nextCursor,
         },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateStatus = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const input = req.body as UpdateComplaintStatusDTO;
+
+      const complaint = await this.service.updateStatus(String(req.params.id), input);
+
+      res.status(200).json({
+        data: complaint,
       });
     } catch (error) {
       next(error);
