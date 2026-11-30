@@ -11,3 +11,18 @@ export const createComplaintSchema = z.object({
 });
 
 export type CreateComplaintDTO = z.infer<typeof createComplaintSchema>;
+
+export const listComplaintsSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  status: z.enum([
+    "OPEN",
+    "IN_PROGRESS",
+    "RESOLVED",
+    "CLOSED",
+  ]).optional(),
+  phoneNumber: z.string().trim().optional(),
+  sort: z.enum(["asc", "desc"]).default("desc"),
+});
+
+export type ListComplaintsQuery = z.infer<typeof listComplaintsSchema>;

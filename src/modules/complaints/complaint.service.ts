@@ -1,5 +1,5 @@
 import { ComplaintsRepository } from "./complaint.repository";
-import { CreateComplaintDTO } from "./complaint.schema";
+import { CreateComplaintDTO, ListComplaintsQuery } from "./complaint.schema";
 
 export class ComplaintsService {
   constructor(
@@ -8,5 +8,13 @@ export class ComplaintsService {
 
   async create(input: CreateComplaintDTO) {
     return this.repository.create(input);
+  }
+
+  async findById(id: string) {
+    return this.repository.findById(id);
+  }
+
+  async findMany(query: ListComplaintsQuery) {
+    return this.repository.findMany(query);
   }
 }

@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import { CreateComplaintDTO } from "./complaint.schema";
+import { CreateComplaintDTO, ListComplaintsQuery } from "./complaint.schema";
 import { ComplaintsService } from "./complaint.service";
 
 export class ComplaintsController {
@@ -17,8 +17,53 @@ export class ComplaintsController {
       const input = req.body as CreateComplaintDTO;
       const complaint = await this.service.create(input);
 
-      return res.status(201).json({
-        data: complaint,
+      res.status(201).json({ data: complaint });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  findById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const id = String(req.params.id);
+      const complaint = await this.service.findById(id);
+
+      if (!complaint) {
+        res.status(404).json({
+          error: {
+            message: "Complaint not found",
+          },
+        });
+        return;
+      }
+
+      res.status(200).json({ data: complaint });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  findMany = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const query = res.locals.validatedQuery as ListComplaintsQuery;
+      const result = await this.service.findMany(query);
+
+      res.status(200).json({
+        data: result.complaints,
+        pagination: {
+          page: result.page,
+          limit: result.limit,
+          total: result.total,
+          totalPages: result.totalPages,
+        },
       });
     } catch (error) {
       next(error);

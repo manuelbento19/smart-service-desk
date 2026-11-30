@@ -4,8 +4,9 @@ import { Router } from "express";
 import { ComplaintsRepository } from "./complaint.repository";
 import { ComplaintsService } from "./complaint.service";
 import { ComplaintsController } from "./complaint.controller";
-import { createComplaintSchema } from "./complaint.schema";
+import { createComplaintSchema, listComplaintsSchema } from "./complaint.schema";
 import { validateBody } from "../../middlewares/validate-body.middleware";
+import { validateQuery } from "../../middlewares/validate-query.middleware";
 
 const router = Router();
 
@@ -18,5 +19,13 @@ router.post(
   validateBody(createComplaintSchema),
   controller.create
 );
+
+router.get(
+  "/",
+  validateQuery(listComplaintsSchema),
+  controller.findMany
+);
+
+router.get("/:id", controller.findById);
 
 export default router;
