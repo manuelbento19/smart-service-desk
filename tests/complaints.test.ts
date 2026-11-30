@@ -2,6 +2,24 @@ import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "../src/app";
 
+
+async function createComplaint(overrides = {}) {
+  const response = await request(app)
+    .post("/api/complaints")
+    .send({
+      customerName: "Test Customer",
+      phoneNumber: "923000000",
+      subject: "Internet issue",
+      description: "Internet service is unavailable.",
+      ...overrides,
+    });
+
+  expect(response.status).toBe(201);
+
+  return response.body.data;
+}
+
+
 describe("Complaints API", () => {
   describe("POST /api/complaints", () => {
     it("should create a complaint", async () => {
@@ -46,18 +64,60 @@ describe("Complaints API", () => {
     });
   });
 
-    describe("GET /api/complaints", () => {
-        it("should return an empty list when no complaints exist", async () => {
-            const response = await request(app).get("/api/complaints");
+  describe("GET /api/complaints", () => {
+    it("should return an empty list when no complaints exist", async () => {
+      const response = await request(app).get("/api/complaints");
 
-            expect(response.status).toBe(200);
-            expect(response.body.data).toEqual([]);
-            expect(response.body.pagination.total).toBe(0);
-        });
-
-        it("should return 404 when complaint does not exist", async () => {
-            const response = await request(app).get("/api/complaints/00000000-0000-4000-8000-000000000000");
-            expect(response.status).toBe(404);
-        });
+      expect(response.status).toBe(200);
+      expect(response.body.data).toEqual([]);
+      expect(response.body.pagination.total).toBe(0);
     });
+
+    it("should return 404 when complaint does not exist", async () => {
+      const response = await request(app).get("/api/complaints/00000000-0000-4000-8000-000000000000");
+      expect(response.status).toBe(404);
+    });
+  });
+  
+  describe("GET /api/complaints - pagination", () => {
+    it("should return the requested page of complaints", async () => {
+      await createComplaint();
+      await createComplaint({ phoneNumber: "923111111" });
+      await createComplaint({ phoneNumber: "923222222" });
+
+      const response = await request(app).get("/api/complaints?page=1&limit=2");
+
+      expect(response.status).toBe(200);
+      expect(response.body.data).toHaveLength(2);
+      expect(response.body.pagination.total).toBe(3);
+      expect(response.body.pagination.page).toBe(1);
+    });
+  });
+
+  describe("GET /api/complaints - sorting", () => {
+    it("should sort complaints in ascending and descending order", async () => {
+      await createComplaint();
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      await createComplaint({
+        phoneNumber: "923111111",
+      });
+
+      const ascendingResponse = await request(app).get("/api/complaints?sort=asc");
+
+      const descendingResponse = await request(app).get("/api/complaints?sort=desc");
+
+      expect(ascendingResponse.status).toBe(200);
+      expect(descendingResponse.status).toBe(200);
+
+      const ascendingDates = ascendingResponse.body.data.map((complaint: { createdAt: string }) => new Date(complaint.createdAt).getTime());
+
+      const descendingDates = descendingResponse.body.data.map((complaint: { createdAt: string }) => new Date(complaint.createdAt).getTime());
+
+      expect(ascendingDates[0]).toBeLessThanOrEqual(ascendingDates[1]);
+
+      expect(descendingDates[0]).toBeGreaterThanOrEqual(descendingDates[1]);
+    });
+  });
 });
