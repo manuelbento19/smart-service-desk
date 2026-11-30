@@ -1,5 +1,5 @@
 import { ComplaintsRepository } from "./complaint.repository";
-import { CreateComplaintDTO, ListComplaintsQuery } from "./complaint.schema";
+import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery } from "./complaint.schema";
 
 export class ComplaintsService {
   constructor(
@@ -16,5 +16,9 @@ export class ComplaintsService {
 
   async findMany(query: ListComplaintsQuery) {
     return this.repository.findMany(query);
+  }
+
+  async findManyByCursor(query: CursorComplaintsQuery) {
+    return this.repository.findManyByCursor(query);
   }
 }

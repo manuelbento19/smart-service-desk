@@ -26,3 +26,18 @@ export const listComplaintsSchema = z.object({
 });
 
 export type ListComplaintsQuery = z.infer<typeof listComplaintsSchema>;
+
+export const cursorComplaintsSchema = z.object({
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  status: z.enum([
+    "OPEN",
+    "IN_PROGRESS",
+    "RESOLVED",
+    "CLOSED",
+  ]).optional(),
+});
+
+export type CursorComplaintsQuery = z.infer<
+  typeof cursorComplaintsSchema
+>;

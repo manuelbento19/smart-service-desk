@@ -4,7 +4,7 @@ import { Router } from "express";
 import { ComplaintsRepository } from "./complaint.repository";
 import { ComplaintsService } from "./complaint.service";
 import { ComplaintsController } from "./complaint.controller";
-import { createComplaintSchema, listComplaintsSchema } from "./complaint.schema";
+import { createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema } from "./complaint.schema";
 import { validateBody } from "../../middlewares/validate-body.middleware";
 import { validateQuery } from "../../middlewares/validate-query.middleware";
 
@@ -24,6 +24,12 @@ router.get(
   "/",
   validateQuery(listComplaintsSchema),
   controller.findMany
+);
+
+router.get(
+  "/cursor",
+  validateQuery(cursorComplaintsSchema),
+  controller.findManyByCursor
 );
 
 router.get("/:id", controller.findById);

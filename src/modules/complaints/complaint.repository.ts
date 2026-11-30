@@ -1,6 +1,6 @@
 
 import { prisma } from "../../lib/prisma";
-import { CreateComplaintDTO, ListComplaintsQuery } from "./complaint.schema";
+import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery } from "./complaint.schema";
 
 export class ComplaintsRepository {
   async create(data: CreateComplaintDTO) {
@@ -30,9 +30,10 @@ export class ComplaintsRepository {
         where,
         skip: (page - 1) * limit,
         take: limit,
-        orderBy: {
-          createdAt: sort,
-        },
+        orderBy: [
+          { createdAt: sort },
+          { id: sort },
+        ],
       }),
       prisma.complaint.count({ where }),
     ]);
@@ -43,6 +44,36 @@ export class ComplaintsRepository {
       page,
       limit,
       totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async findManyByCursor(query: CursorComplaintsQuery) {
+    const { cursor, limit, status } = query;
+
+    const complaints = await prisma.complaint.findMany({
+      where: {
+        ...(status && { status }),
+      },
+      ...(cursor && {
+        cursor: { id: cursor },
+        skip: 1,
+      }),
+      take: limit + 1,
+      orderBy: [
+        { createdAt: "desc" },
+        { id: "desc" },
+      ],
+    });
+
+    const hasNextPage = complaints.length > limit;
+    const data = complaints.slice(0, limit);
+
+    return {
+      complaints: data,
+      hasNextPage,
+      nextCursor: hasNextPage
+        ? data[data.length - 1].id
+        : null,
     };
   }
 }

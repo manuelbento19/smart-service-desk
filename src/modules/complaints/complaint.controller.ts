@@ -1,6 +1,6 @@
 
 import { Request, Response, NextFunction } from "express";
-import { CreateComplaintDTO, ListComplaintsQuery } from "./complaint.schema";
+import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery } from "./complaint.schema";
 import { ComplaintsService } from "./complaint.service";
 
 export class ComplaintsController {
@@ -63,6 +63,27 @@ export class ComplaintsController {
           limit: result.limit,
           total: result.total,
           totalPages: result.totalPages,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  findManyByCursor = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const query = res.locals.validatedQuery as CursorComplaintsQuery;
+      const result = await this.service.findManyByCursor(query);
+
+      res.status(200).json({
+        data: result.complaints,
+        pagination: {
+          hasNextPage: result.hasNextPage,
+          nextCursor: result.nextCursor,
         },
       });
     } catch (error) {
