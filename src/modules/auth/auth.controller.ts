@@ -13,4 +13,12 @@ export class AuthController {
       data: user,
     });
   }
+  async login(req: Request, res: Response) {
+    const result = await authService.login(req.body);
+
+    return res.status(200).json({
+      success: true,
+      data: result,
+    });
+  }
 }
