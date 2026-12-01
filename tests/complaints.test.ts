@@ -176,4 +176,62 @@ describe("Complaints API", () => {
       });
     });
   });
+
+  describe("PATCH /api/complaints/:id/status - optimistic locking", () => {
+    it("should reject an update with a stale version", async () => {
+      const complaint = await createComplaint();
+
+      const firstResponse = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "IN_PROGRESS",
+          version: 1,
+        });
+
+      expect(firstResponse.status).toBe(200);
+      expect(firstResponse.body.data.version).toBe(2);
+
+      const secondResponse = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "CLOSED",
+          version: 1,
+        });
+
+      expect(secondResponse.status).toBe(409);
+    });
+
+    it("should allow only one concurrent update with the same version", async () => {
+      const complaint = await createComplaint();
+
+      const [firstResponse, secondResponse] = await Promise.all([
+        request(app)
+          .patch(`/api/complaints/${complaint.id}/status`)
+          .send({
+            status: "IN_PROGRESS",
+            version: 1,
+          }),
+
+        request(app)
+          .patch(`/api/complaints/${complaint.id}/status`)
+          .send({
+            status: "CLOSED",
+            version: 1,
+          }),
+      ]);
+
+      const statuses = [
+        firstResponse.status,
+        secondResponse.status,
+      ].sort();
+
+      expect(statuses).toEqual([200, 409]);
+
+      const finalResponse = await request(app).get(`/api/complaints/${complaint.id}`);
+
+      expect(finalResponse.status).toBe(200);
+      expect(["IN_PROGRESS", "CLOSED"]).toContain(finalResponse.body.data.status);
+      expect(finalResponse.body.data.version).toBe(2);
+    });
+  });
 });
