@@ -234,4 +234,14 @@ describe("Complaints API", () => {
       expect(finalResponse.body.data.version).toBe(2);
     });
   });
+
+  describe("Security", () => {
+    it("should include security headers in responses", async () => {
+      const response = await request(app).get("/health");
+
+      expect(response.status).toBe(200);
+      expect(response.headers["x-content-type-options"]).toBe("nosniff");
+      expect(response.headers["x-frame-options"]).toBeDefined();
+    });
+  });
 });
