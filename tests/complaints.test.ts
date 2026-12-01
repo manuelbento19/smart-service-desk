@@ -120,4 +120,60 @@ describe("Complaints API", () => {
       expect(descendingDates[0]).toBeGreaterThanOrEqual(descendingDates[1]);
     });
   });
+
+  describe("PATCH /api/complaints/:id/status - business rules", () => {
+    it("should reject an invalid status transition", async () => {
+      const complaint = await createComplaint();
+
+      const response = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "RESOLVED",
+          version: 1,
+        });
+
+      expect(response.status).toBe(422);
+    });
+
+    it("should not allow a closed complaint to be reopened", async () => {
+      const complaint = await createComplaint();
+
+      const closeResponse = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "CLOSED",
+          version: 1,
+        });
+
+      expect(closeResponse.status).toBe(200);
+
+      const reopenResponse = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "IN_PROGRESS",
+          version: 2,
+        });
+
+      expect(reopenResponse.status).toBe(422);
+    });
+
+    it("should allow a valid status transition and increment version", async () => {
+      const complaint = await createComplaint();
+
+      const response = await request(app)
+        .patch(`/api/complaints/${complaint.id}/status`)
+        .send({
+          status: "IN_PROGRESS",
+          version: 1,
+        });
+
+      expect(response.status).toBe(200);
+
+      expect(response.body.data).toMatchObject({
+        id: complaint.id,
+        status: "IN_PROGRESS",
+        version: 2,
+      });
+    });
+  });
 });
