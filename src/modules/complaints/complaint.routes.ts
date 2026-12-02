@@ -4,10 +4,11 @@ import { Router } from "express";
 import { ComplaintsRepository } from "./complaint.repository";
 import { ComplaintsService } from "./complaint.service";
 import { ComplaintsController } from "./complaint.controller";
-import { createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema, updateComplaintStatusSchema } from "./complaint.schema";
+import { complaintParamsSchema, createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema, updateComplaintStatusSchema } from "./complaint.schema";
 import { validateBody } from "../../middlewares/validate-body.middleware";
 import { validateQuery } from "../../middlewares/validate-query.middleware";
 import { requireRole } from "../../middlewares/auth.middleware";
+import { validateParams } from "../../middlewares/validate-params.middleware";
 
 const router = Router();
 
@@ -33,10 +34,15 @@ router.get(
   controller.findManyByCursor
 );
 
-router.get("/:id", controller.findById);
+router.get(
+  "/:id",
+  validateParams(complaintParamsSchema), 
+  controller.findById
+);
 
 router.patch(
   "/:id/status",
+  validateParams(complaintParamsSchema),
   requireRole("AGENT"),
   validateBody(updateComplaintStatusSchema),
   controller.updateStatus

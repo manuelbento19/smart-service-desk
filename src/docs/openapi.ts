@@ -1,4 +1,5 @@
 import "../modules/auth/auth.openapi";
+import "../modules/complaints/complaint.openapi";
 
 import {
   OpenApiGeneratorV31,
