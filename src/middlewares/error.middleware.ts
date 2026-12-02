@@ -1,4 +1,4 @@
-import { Request,  Response, NextFunction } from "express";
+import { Request, Response, NextFunction } from "express";
 import { HttpError } from "../lib/http-error";
 
 export function errorMiddleware(
@@ -12,19 +12,16 @@ export function errorMiddleware(
   }
 
   if (error instanceof HttpError) {
-  res.status(error.statusCode).json({
-    error: {
+    return res.status(error.statusCode).json({
+      success: false,
       message: error.message,
-    },
-  });
-  return;
-}
+    });
+  }
 
   console.error(error);
 
   return res.status(500).json({
-    error: {
-      message: "Internal server error",
-    },
+    success: false,
+    message: "Internal server error",
   });
 }

@@ -19,3 +19,22 @@ export function generateAccessToken(payload: JwtPayload): string {
     }
   );
 }
+
+export function verifyAccessToken(token: string): JwtPayload {
+  const decoded = jwt.verify(token, env.JWT_SECRET, {
+    algorithms: ["HS256"],
+  });
+
+  if (
+    typeof decoded === "string" ||
+    typeof decoded.sub !== "string" ||
+    (decoded.role !== "CUSTOMER" && decoded.role !== "AGENT")
+  ) {
+    throw new Error("Invalid token payload");
+  }
+
+  return {
+    sub: decoded.sub,
+    role: decoded.role,
+  };
+}
