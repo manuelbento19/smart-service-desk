@@ -7,6 +7,7 @@ import { ComplaintsController } from "./complaint.controller";
 import { createComplaintSchema, cursorComplaintsSchema, listComplaintsSchema, updateComplaintStatusSchema } from "./complaint.schema";
 import { validateBody } from "../../middlewares/validate-body.middleware";
 import { validateQuery } from "../../middlewares/validate-query.middleware";
+import { requireRole } from "../../middlewares/auth.middleware";
 
 const router = Router();
 
@@ -33,8 +34,10 @@ router.get(
 );
 
 router.get("/:id", controller.findById);
+
 router.patch(
   "/:id/status",
+  requireRole("AGENT"),
   validateBody(updateComplaintStatusSchema),
   controller.updateStatus
 );

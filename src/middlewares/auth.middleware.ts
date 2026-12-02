@@ -1,15 +1,22 @@
+
 import type { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../lib/jwt";
 
-export interface AuthenticatedRequest extends Request {
-  user?: {
-    id: string;
-    role: "CUSTOMER" | "AGENT";
-  };
+export type UserRole = "CUSTOMER" | "AGENT";
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: string;
+        role: UserRole;
+      };
+    }
+  }
 }
 
 export function authenticate(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {
@@ -39,4 +46,24 @@ export function authenticate(
       message: "Invalid or expired token",
     });
   }
+}
+
+export function requireRole(...roles: UserRole[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to perform this action",
+      });
+    }
+
+    return next();
+  };
 }

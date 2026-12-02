@@ -131,3 +131,50 @@ describe("POST /api/auth/login", () => {
     expect(response.status).toBe(422);
   });
 });
+
+
+describe("Protected routes", () => {
+  it("should reject requests without an access token", async () => {
+    const response = await request(app)
+      .get("/api/complaints");
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Authentication required");
+  });
+
+  it("should reject requests with an invalid token", async () => {
+    const response = await request(app)
+      .get("/api/complaints")
+      .set("Authorization", "Bearer invalid-token");
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Invalid or expired token");
+  });
+
+  it("should allow requests with a valid access token", async () => {
+    const registerResponse = await request(app)
+      .post("/api/auth/register")
+      .send({
+        name: "Test Customer",
+        email: "customer@example.com",
+        password: "Password123",
+      });
+
+    expect(registerResponse.status).toBe(201);
+
+    const loginResponse = await request(app)
+      .post("/api/auth/login")
+      .send({
+        email: "customer@example.com",
+        password: "Password123",
+      });
+
+    const { accessToken } = loginResponse.body.data;
+
+    const response = await request(app)
+      .get("/api/complaints")
+      .set("Authorization", `Bearer ${accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+});

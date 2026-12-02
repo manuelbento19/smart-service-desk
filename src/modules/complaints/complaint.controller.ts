@@ -1,6 +1,11 @@
 
 import { Request, Response, NextFunction } from "express";
-import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery, UpdateComplaintStatusDTO } from "./complaint.schema";
+import {
+  CreateComplaintDTO,
+  CursorComplaintsQuery,
+  ListComplaintsQuery,
+  UpdateComplaintStatusDTO,
+} from "./complaint.schema";
 import { ComplaintsService } from "./complaint.service";
 
 export class ComplaintsController {
@@ -8,14 +13,10 @@ export class ComplaintsController {
     private readonly service: ComplaintsService
   ) {}
 
-  create = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  create = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const input = req.body as CreateComplaintDTO;
-      const complaint = await this.service.create(input);
+      const complaint = await this.service.create(input, req.user!);
 
       res.status(201).json({ data: complaint });
     } catch (error) {
@@ -23,14 +24,12 @@ export class ComplaintsController {
     }
   };
 
-  findById = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  findById = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const id = String(req.params.id);
-      const complaint = await this.service.findById(id);
+      const complaint = await this.service.findById(
+        String(req.params.id),
+        req.user!
+      );
 
       if (!complaint) {
         res.status(404).json({
@@ -47,14 +46,10 @@ export class ComplaintsController {
     }
   };
 
-  findMany = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ) => {
+  findMany = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const query = res.locals.validatedQuery as ListComplaintsQuery;
-      const result = await this.service.findMany(query);
+      const result = await this.service.findMany(query, req.user!);
 
       res.status(200).json({
         data: result.complaints,
@@ -77,7 +72,7 @@ export class ComplaintsController {
   ) => {
     try {
       const query = res.locals.validatedQuery as CursorComplaintsQuery;
-      const result = await this.service.findManyByCursor(query);
+      const result = await this.service.findManyByCursor(query, req.user!);
 
       res.status(200).json({
         data: result.complaints,
@@ -99,11 +94,12 @@ export class ComplaintsController {
     try {
       const input = req.body as UpdateComplaintStatusDTO;
 
-      const complaint = await this.service.updateStatus(String(req.params.id), input);
+      const complaint = await this.service.updateStatus(
+        String(req.params.id),
+        input
+      );
 
-      res.status(200).json({
-        data: complaint,
-      });
+      res.status(200).json({ data: complaint });
     } catch (error) {
       next(error);
     }

@@ -1,31 +1,53 @@
+
 import { ComplaintStatus } from "../../../generated/prisma/enums";
 import { HttpError } from "../../lib/http-error";
+import type { UserRole } from "../../middlewares/auth.middleware";
 import { ComplaintsRepository } from "./complaint.repository";
-import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery, UpdateComplaintStatusDTO } from "./complaint.schema";
+import {
+  CreateComplaintDTO,
+  CursorComplaintsQuery,
+  ListComplaintsQuery,
+  UpdateComplaintStatusDTO,
+} from "./complaint.schema";
+
+interface AuthenticatedUser {
+  id: string;
+  role: UserRole;
+}
 
 export class ComplaintsService {
   constructor(
     private readonly repository: ComplaintsRepository
   ) {}
 
-  async create(input: CreateComplaintDTO) {
-    return this.repository.create(input);
+  async create(input: CreateComplaintDTO, user: AuthenticatedUser) {
+    return this.repository.create(input, user.id);
   }
 
-  async findById(id: string) {
-    return this.repository.findById(id);
+  async findById(id: string, user: AuthenticatedUser) {
+    const userId = user.role === "CUSTOMER" ? user.id : undefined;
+
+    return this.repository.findById(id, userId);
   }
 
-  async findMany(query: ListComplaintsQuery) {
-    return this.repository.findMany(query);
+  async findMany(query: ListComplaintsQuery, user: AuthenticatedUser) {
+    const userId = user.role === "CUSTOMER" ? user.id : undefined;
+
+    return this.repository.findMany(query, userId);
   }
 
-  async findManyByCursor(query: CursorComplaintsQuery) {
-    return this.repository.findManyByCursor(query);
+  async findManyByCursor(
+    query: CursorComplaintsQuery,
+    user: AuthenticatedUser
+  ) {
+    const userId = user.role === "CUSTOMER" ? user.id : undefined;
+
+    return this.repository.findManyByCursor(query, userId);
   }
 
   async updateStatus(id: string, input: UpdateComplaintStatusDTO) {
     const current = await this.repository.findById(id);
+
     if (!current) {
       throw new HttpError(404, "Complaint not found");
     }
@@ -57,10 +79,9 @@ export class ComplaintsService {
 
     return this.repository.findById(id);
   }
-
 }
 
-const allowedTransitions: Record<ComplaintStatus,ComplaintStatus[]> = {
+const allowedTransitions: Record<ComplaintStatus, ComplaintStatus[]> = {
   OPEN: ["IN_PROGRESS", "CLOSED"],
   IN_PROGRESS: ["RESOLVED", "CLOSED"],
   RESOLVED: ["IN_PROGRESS", "CLOSED"],

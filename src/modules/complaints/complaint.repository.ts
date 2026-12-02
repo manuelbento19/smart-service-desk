@@ -1,22 +1,35 @@
-
 import { prisma } from "../../lib/prisma";
-import { CreateComplaintDTO, CursorComplaintsQuery, ListComplaintsQuery, UpdateComplaintStatusDTO } from "./complaint.schema";
+import {
+  CreateComplaintDTO,
+  CursorComplaintsQuery,
+  ListComplaintsQuery,
+  UpdateComplaintStatusDTO,
+} from "./complaint.schema";
 
 export class ComplaintsRepository {
-  async create(data: CreateComplaintDTO) {
-    return prisma.complaint.create({ data });
-  }
-
-  async findById(id: string) {
-    return prisma.complaint.findUnique({
-      where: { id },
+  async create(data: CreateComplaintDTO, userId: string) {
+    return prisma.complaint.create({
+      data: {
+        ...data,
+        userId,
+      },
     });
   }
 
-  async findMany(query: ListComplaintsQuery) {
+  async findById(id: string, userId?: string) {
+    return prisma.complaint.findFirst({
+      where: {
+        id,
+        ...(userId && { userId }),
+      },
+    });
+  }
+
+  async findMany(query: ListComplaintsQuery, userId?: string) {
     const { page, limit, status, phoneNumber, sort } = query;
 
     const where = {
+      ...(userId && { userId }),
       ...(status && { status }),
       ...(phoneNumber && {
         phoneNumber: {
@@ -47,11 +60,15 @@ export class ComplaintsRepository {
     };
   }
 
-  async findManyByCursor(query: CursorComplaintsQuery) {
+  async findManyByCursor(
+    query: CursorComplaintsQuery,
+    userId?: string
+  ) {
     const { cursor, limit, status } = query;
 
     const complaints = await prisma.complaint.findMany({
       where: {
+        ...(userId && { userId }),
         ...(status && { status }),
       },
       ...(cursor && {

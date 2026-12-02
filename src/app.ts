@@ -20,7 +20,6 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.use("/api/complaints", complaintsRoutes);
 
 app.use("/api/auth", authRoutes);
 
