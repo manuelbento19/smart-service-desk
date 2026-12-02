@@ -1,7 +1,7 @@
 {
   "name": "smart-service-desk",
   "version": "1.0.0",
-  "description": "",
+  "description": "A RESTful customer support API built with Node.js, TypeScript, Express 5, Prisma and PostgreSQL.",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -11,7 +11,10 @@
     "test:watch": "vitest"
   },
   "keywords": [],
-  "author": "",
+  "author": {
+    "name": "Manuel Bento",
+    "url": "https://github.com/manuelbento19"
+  },
   "license": "ISC",
   "devEngines": {
     "packageManager": {
